@@ -1,0 +1,65 @@
+services:
+  # --- STREAMING BROKER (Kafka) ---
+  kafka:
+      image: apache/kafka:latest
+      container_name: kafka
+      ports:
+        - "9092:9092"
+      environment:
+        # Use these specific settings for local WSL/Docker access
+        KAFKA_NODE_ID: 1
+        KAFKA_PROCESS_ROLES: broker,controller
+        KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+        KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+        KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+        KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+        KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+        KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+        KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+  # --- PROCESSING ENGINE (Spark) ---
+  spark-master:
+    image: apache/spark-py:latest
+    container_name: spark-master
+    user: root
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./data:/opt/spark/work-dir/data
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+
+  spark-worker:
+    image: apache/spark-py:latest
+    container_name: spark-worker
+    user: root
+    depends_on:
+      - spark-master
+    environment:
+      SPARK_MASTER: "spark://spark-master:7077"
+    volumes:
+      - ./data:/opt/spark/work-dir/data
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+
+  # --- VISUALIZATION (Superset) ---
+  superset:
+    image: apache/superset:latest
+    build: .
+    container_name: superset
+    user: root
+    ports:
+      - "8088:8088"
+    environment:
+      - SUPERSET_SECRET_KEY=your_secret_key_here
+    volumes:
+      - ./data:/app/data
+      - ./superset:/app/superset_home
+    # Initializing Superset: Creating admin, upgrading DB, and setting up roles
+    entrypoint: >
+      /bin/sh -c "
+      superset db upgrade;
+      superset fab create-admin --username admin --firstname Superset --lastname Admin --email admin@fab.org --password admin;
+      superset init;
+      /usr/bin/run-server.sh --host 0.0.0.0 --port 8088 --with-threads"

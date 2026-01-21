@@ -1,0 +1,50 @@
+# === Data & Storage (Ignore all data except the folder structure) ===
+data/**
+# Allow the folders to exist on GitHub via .gitkeep files
+!data/**/.gitkeep
+
+# === Databases ===
+*.db
+*.db.wal
+*.db.tmp
+*.sqlite
+
+# === Python / Virtual Environments ===
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+# Clean up those "Untitled" notebooks from your list
+scripts/.ipynb_checkpoints/
+scripts/Untitled*.ipynb
+scripts/testing.ipynb
+
+# === Docker & Superset (CRITICAL: Fixes Permission Denied) ===
+.env
+superset/
+# We ignore the whole superset/ folder because it contains 
+# root-owned system files like .bash_history
+
+# === Spark / Hadoop Logs & Metadata ===
+data/checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+*.lzo
+*.index
+_SUCCESS
+.part-*.crc
+
+# === IDEs & OS Files ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# === Business Intelligence ===
+*.tmp
+*.backup
