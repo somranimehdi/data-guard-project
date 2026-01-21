@@ -8,7 +8,7 @@ The system is built on the principle that data pipelines should not only move da
 
 ### The Hybrid Lambda-Medallion Flow
 1. **Bronze Layer (Persistent Source of Truth):** Raw Kafka events are persisted as immutable Parquet files. This ensures that the system can re-process historical data if business logic changes.
-2. **Silver Layer (The Guardrail):** A custom validation interceptor built on Spark Structured Streaming. This layer acts as a circuit breaker, enforcing 7 business-critical rules in real-time.
+2. **Silver Layer (The Guardrail):** A custom validation interceptor built on Spark Structured Streaming. This layer acts as a circuit breaker, enforcing 7 business-critical rules periodically.
 3. **Gold Layer (Optimized Serving):** Validated data is aggregated and stored in DuckDB. Leveraging DuckDB’s columnar storage and Parquet-pushdown, the system provides sub-second OLAP query performance for Superset and Power BI.
 
 ##The 7 Guardrails of Data Quality
@@ -17,7 +17,7 @@ The "Silver-Guard" engine validates every record against a rigorous schema and b
 
 * **Geospatial Integrity:** Validates governorate names against official Tunisian ISO standards.
 * **Financial Reconciliation:** Ensures `(item_price * quantity) + tax` exactly equals the `total_order_amount`.
-* **Temporal Logic:** Rejects future-dated events or those exceeding a 24-hour late-arrival watermark.
+* **Temporal Logic:** Rejects future-dated events.
 * **Schema Enforcement:** Prevents downstream failures by catching unexpected column mutations.
 * **Reference Integrity:** Validates `product_id` against a golden catalog in the processing stream.
 * **Value Range Constraints:** Detects anomalous quantities and "fat-finger" errors.
