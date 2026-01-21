@@ -11,7 +11,9 @@ The system is built on the principle that data pipelines should not only move da
 2. **Silver Layer (The Guardrail):** A custom validation interceptor built on Spark Structured Streaming. This layer acts as a circuit breaker, enforcing 7 business-critical rules periodically.
 3. **Gold Layer (Optimized Serving):** Validated data is aggregated and stored in DuckDB. Leveraging DuckDB’s columnar storage and Parquet-pushdown, the system provides sub-second OLAP query performance for Superset and Power BI.
 
-##The 7 Guardrails of Data Quality
+<img width="942" height="741" alt="image" src="https://github.com/user-attachments/assets/6cf3daa6-200a-422b-8f04-04db7e7957ce" />
+
+## The 7 Guardrails of Data Quality
 
 The "Silver-Guard" engine validates every record against a rigorous schema and business logic framework. Data that fails these checks is automatically diverted to a **Quarantine Sub-system** for manual inspection.
 
@@ -33,6 +35,33 @@ The "Silver-Guard" engine validates every record against a rigorous schema and b
 * **Analytics:** Apache Superset / Microsoft Power BI
 
 Observability & Remediation When a record enters the Quarantine Zone, the system generates a metadata flag indicating the specific guardrail that was triggered. This allows engineers to perform root-cause analysis without interrupting the production Gold layer flow, ensuring 100% uptime for business intelligence stakeholders.
+
+
+🚀 Deployment & Execution Sequence
+To ensure data consistency, the pipeline must be started in the following specific order:
+
+1. Infrastructure Setup
+Initialize the Kafka brokers and environment:
+
+Bash
+docker-compose up -d
+2. Ingestion Phase (Bronze)
+First, start the producer to begin streaming raw data, then run the Bronze ingestion script. Note: The Bronze script requires the Spark-Sql-Kafka connector JAR to interface with the brokers.
+
+Bash
+# Start the data simulation
+python scripts/producer.py
+
+# Run Bronze ingestion with Kafka dependencies
+spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0 spark_jobs/bronze_ingestion.py
+
+3. Validation Phase (Silver)
+Once the Bronze layer is receiving data, execute the Silver-Guard stream to apply the quality guardrails:
+
+Bash
+python scripts/silver_guard_stream.py
+📈 Observability & Remediation
+When a record enters the Quarantine Zone, the system generates a metadata flag indicating the specific guardrail triggered, allowing for root-cause analysis without interrupting the Gold production flow. """
 
 
 ## The Output
