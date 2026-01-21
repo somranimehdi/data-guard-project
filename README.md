@@ -2,6 +2,8 @@
 
 Data-Guard is an end-to-end data engineering platform designed with a "Defensive Engineering" philosophy. It addresses the inherent fragility of modern data pipelines by implementing a Hybrid Lambda-Medallion architecture that enforces strict data quality guardrails before ingestion into the analytical serving layer.
 
+The project uses Tunisian retail sales data as a primary use case. This includes geospatial fields (governorates), financial transaction details, and temporal timestamps. The "Silver-Guard" layer is specifically tuned to catch common errors in these regional and financial schemas. """
+
 ## Architecture & Design Philosophy
 
 The system is built on the principle that data pipelines should not only move data but also protect its integrity. It utilizes a three-tier storage strategy (Bronze, Silver, Gold) combined with a Speed Layer for real-time validation.
